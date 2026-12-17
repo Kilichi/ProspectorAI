@@ -218,6 +218,13 @@ const respuesta = await fetch('http://127.0.0.1:3001/api/searches', {
   signal: AbortSignal.timeout(15000),
 });
 const inicio = await respuesta.json();
+if (respuesta.status === 401) {
+  // La API exige sesión docente; el script no maneja contraseñas.
+  console.log(
+    'n8n configurado. La búsqueda de prueba requiere iniciar sesión: lánzala desde la aplicación.',
+  );
+  process.exit(0);
+}
 if (!respuesta.ok)
   throw new Error(
     inicio.error?.message || 'No se pudo iniciar la búsqueda de prueba.',

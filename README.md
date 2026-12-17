@@ -345,3 +345,31 @@ La limpieza verifica todos los destinos y elimina únicamente `node_modules` de 
 - **Borrador en conflicto:** conserva tu texto aparte y vuelve a abrir la ficha antes de guardar.
 
 No hay seeds ni datos ficticios en producción; las candidatas proceden de OSM.
+
+### Acceso y administración de usuarios
+
+La aplicación requiere iniciar sesión. No se incluye una cuenta ni contraseña predeterminada.
+Con MongoDB y las dependencias disponibles, crea el administrador desde la raíz:
+
+```sh
+npm run admin:create -w backend
+```
+
+Con Docker ya arrancado:
+
+```sh
+docker compose exec backend npm run admin:create -w backend
+```
+
+El comando solicita usuario y contraseña sin mostrar esta última. Usa al menos 12 caracteres.
+Las cuentas nuevas se solicitan desde «Solicitar una cuenta nueva» y quedan pendientes.
+El administrador puede aprobarlas y suspenderlas desde «Gestión de usuarios».
+Las cuentas aprobadas comparten las empresas y búsquedas del centro. No hay envío automático
+ni recuperación de contraseña por correo. El administrador no puede suspenderse desde la interfaz.
+Se pueden crear administradores adicionales con el mismo comando.
+
+Las contraseñas se almacenan mediante scrypt con sal aleatoria; las sesiones duran ocho horas,
+se guardan en MongoDB como hashes y usan una cookie HttpOnly y SameSite Strict. La suspensión
+impide acceder inmediatamente y elimina las sesiones. Al desplegar fuera de localhost, utiliza
+HTTPS y `SESSION_COOKIE_SECURE=true` en backend/.env. El origen debe coincidir con
+`FRONTEND_ORIGIN`. Los callbacks de n8n conservan su autenticación por token independiente.

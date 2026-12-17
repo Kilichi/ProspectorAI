@@ -1,3 +1,8 @@
+// Estas pruebas de negocio presuponen una sesión válida; auth.test.js cubre el acceso.
+vi.mock('../src/middlewares/auth.js', async (original) => ({
+  ...(await original()),
+  requireAuth: (req, res, next) => next(),
+}));
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 vi.mock('../src/dao/CompanyDAO.js', () => ({

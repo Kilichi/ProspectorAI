@@ -3,6 +3,7 @@ const API_BASE = '/api';
 async function solicitar(ruta, { signal, method = 'GET', body } = {}) {
   const response = await fetch(`${API_BASE}${ruta}`, {
     method,
+    credentials: 'same-origin',
     signal: signal
       ? AbortSignal.any([signal, AbortSignal.timeout(15000)])
       : AbortSignal.timeout(15000),
@@ -21,6 +22,8 @@ async function solicitar(ruta, { signal, method = 'GET', body } = {}) {
       'El servidor no ha devuelto una respuesta válida. Comprueba la conexión.',
     );
   }
+  if (response.status === 401 && !ruta.startsWith('/auth/'))
+    window.dispatchEvent(new Event('prospectorai:logout'));
   if (!response.ok)
     throw new Error(
       data.error?.message || 'No se ha podido completar la operación.',
@@ -80,3 +83,16 @@ export async function getHealth(signal) {
   }
   return data;
 }
+
+export const obtenerSesion = (signal) => solicitar('/auth/me', { signal });
+export const login = (body) =>
+  solicitar('/auth/login', { method: 'POST', body });
+export const logout = () => solicitar('/auth/logout', { method: 'POST' });
+export const registrarUsuario = (body) =>
+  solicitar('/auth/register', { method: 'POST', body });
+export const listarUsuarios = (signal) => solicitar('/auth/users', { signal });
+export const cambiarEstadoUsuario = (id, estado) =>
+  solicitar(`/auth/users/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: { estado },
+  });

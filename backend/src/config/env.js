@@ -11,6 +11,10 @@ const schema = z.object({
   NODE_ENV: z
     .enum(['development', 'test', 'production'])
     .default('development'),
+  SESSION_COOKIE_SECURE: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   HOST: z.enum(['127.0.0.1', '0.0.0.0']).default('127.0.0.1'),
   ORCHESTRATOR: z.enum(['backend', 'n8n']).default('backend'),
@@ -49,6 +53,29 @@ const schema = z.object({
   TEACHER_NAME: z.string().trim().max(200).default(''),
   SCHOOL_EMAIL: z.union([z.email(), z.literal('')]).default(''),
   SCHOOL_PHONE: z.string().trim().max(50).default(''),
+  // Servidores Overpass separados por comas; se prueba el siguiente si uno está saturado.
+  OVERPASS_URLS: z
+    .string()
+    .default(
+      'https://overpass-api.de/api/interpreter,https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+    )
+    .transform((value) =>
+      value
+        .split(',')
+        .map((url) => url.trim())
+        .filter(Boolean),
+    )
+    .pipe(
+      z
+        .array(
+          z
+            .string()
+            .url()
+            .refine((url) => new URL(url).protocol === 'https:', 'Solo HTTPS'),
+        )
+        .min(1)
+        .max(5),
+    ),
   HTTP_USER_AGENT: z
     .string()
     .min(10)

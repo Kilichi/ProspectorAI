@@ -1,4 +1,5 @@
-import { systemPromptAnalisis } from '../ai/prompts/analisis.js';
+import { crearPromptAnalisis } from '../ai/prompts/analisis.js';
+import { obtenerPerfil } from '../profiles/index.js';
 import { validarAnalisis } from '../ai/analysisSchema.js';
 
 export async function generarAnalisis(empresa, textoWeb, proveedor) {
@@ -11,7 +12,9 @@ export async function generarAnalisis(empresa, textoWeb, proveedor) {
     },
     textoWeb: textoWeb || null,
   };
-  const userPrompt = `Analiza exclusivamente esta evidencia para DAW:\n${JSON.stringify(evidencia)}`;
+  const perfil = obtenerPerfil(empresa.perfil);
+  const systemPromptAnalisis = crearPromptAnalisis(perfil);
+  const userPrompt = `Analiza exclusivamente esta evidencia para ${perfil.siglas}:\n${JSON.stringify(evidencia)}`;
   let respuesta = await proveedor.generateJSON(
     systemPromptAnalisis,
     userPrompt,

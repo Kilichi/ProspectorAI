@@ -15,7 +15,7 @@ export default function SearchForm({ onJob }) {
     const campos = new FormData(event.currentTarget);
     const parametros = {
       radioKm: radio,
-      perfil: 'daw',
+      perfil: campos.get('perfil'),
       analizar: campos.get('analizar') === 'on',
       ...(modo === 'localidad'
         ? { localidad: campos.get('localidad').trim() }
@@ -123,6 +123,9 @@ export default function SearchForm({ onJob }) {
             Perfil del ciclo
             <select name="perfil" defaultValue="daw">
               <option value="daw">DAW · Desarrollo de Aplicaciones Web</option>
+              <option value="informatica">
+                Informática general · DAW + SMR (más empresas)
+              </option>
             </select>
           </label>
           <label className="checkbox-row">

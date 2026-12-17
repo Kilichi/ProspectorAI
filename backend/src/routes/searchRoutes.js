@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { validate } from '../middlewares/validate.js';
 import { crear, obtener } from '../controllers/searchController.js';
 import { aiRateLimit } from '../middlewares/aiRateLimit.js';
+import { idsPerfil } from '../profiles/index.js';
 
 export const idSchema = z
   .object({ id: z.string().regex(/^[a-f\d]{24}$/i) })
@@ -13,7 +14,7 @@ export const searchSchema = z
     lat: z.number().min(-90).max(90).optional(),
     lon: z.number().min(-180).max(180).optional(),
     radioKm: z.number().min(1).max(100).default(30),
-    perfil: z.literal('daw').default('daw'),
+    perfil: z.enum(idsPerfil).default('daw'),
     analizar: z.boolean().default(true),
   })
   .strict()

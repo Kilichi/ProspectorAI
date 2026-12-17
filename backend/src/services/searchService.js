@@ -1,4 +1,4 @@
-import { daw } from '../profiles/daw.js';
+import { obtenerPerfil } from '../profiles/index.js';
 import { env } from '../config/env.js';
 import { SearchDAO } from '../dao/SearchDAO.js';
 import { CompanyDAO } from '../dao/CompanyDAO.js';
@@ -40,7 +40,7 @@ export async function prepararCandidatas(job, parametros) {
   await SearchDAO.actualizar(job._id, { centro });
   const elementos = await buscarOsm(
     { ...centro, radioKm: parametros.radioKm },
-    daw,
+    obtenerPerfil(parametros.perfil),
   );
   const empresas = normalizarOsm(elementos, centro, parametros.radioKm);
   await CompanyDAO.guardarCandidatas(empresas, job._id, parametros.perfil);

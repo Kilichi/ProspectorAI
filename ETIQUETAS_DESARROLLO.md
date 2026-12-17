@@ -23,6 +23,24 @@ Se eliminan los selectores generales `office=company`, `office=consulting`,
 `shop=computer`, `shop=electronics`, `craft=*` e `industrial=*`. Una tienda, agencia
 o industria podría desarrollar software, pero su categoría genérica no lo acredita.
 
+## Ampliación de perfiles (noviembre 2026)
+
+Todas las etiquetas se comprobaron en taginfo de OpenStreetMap antes de añadirlas.
+Las variantes poco frecuentes amplían candidatas; no acreditan la actividad.
+
+**Perfil DAW** (`daw`): además de las anteriores, `office=software`,
+`office=web_design`, `office=web_development`, `company=it`,
+`company=web_design`, `consulting=it`, `craft=computer` e `industrial=software`.
+
+**Perfil Informática general DAW + SMR** (`informatica`): todo lo de DAW más
+`office=telecommunication`, `office=advertising_agency` (agencias que pueden hacer
+web), `craft=computer_repair`, `craft=electronics_repair` y `shop=computer`.
+La IA valora el encaje con DAW o con SMR (montaje, reparación, redes, sistemas,
+soporte) e indica cuál en el motivo. Se excluyen `shop=mobile_phone` y
+`shop=electronics` por ser mayoritariamente venta sin servicio técnico.
+
+Prueba real (Villena, 30 km): DAW 2 candidatas; Informática general 17.
+
 ## Actividades que sí interesa buscar en la evidencia
 
 | Área                 | Expresiones en español e inglés                                                                              |

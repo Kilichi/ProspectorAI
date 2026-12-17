@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useHealth } from './hooks/useHealth.js';
 import Welcome from './pages/Welcome.jsx';
 import SearchForm from './pages/SearchForm.jsx';
 import Progress from './pages/Progress.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Icon from './components/Icon.jsx';
+
+import Access from './pages/Access.jsx';
+import Users from './pages/Users.jsx';
+import { obtenerSesion, logout } from './api/client.js';
 
 function leerJob() {
   try {
@@ -15,6 +19,45 @@ function leerJob() {
   }
 }
 export default function App() {
+  const [usuario, setUsuario] = useState(null);
+  const [comprobando, setComprobando] = useState(true);
+  const [errorSesion, setErrorSesion] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    obtenerSesion(controller.signal)
+      .then(({ user }) => {
+        if (!controller.signal.aborted) setUsuario(user);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!controller.signal.aborted) setComprobando(false);
+      });
+    const caducar = () => setUsuario(null);
+    window.addEventListener('prospectorai:logout', caducar);
+    return () => {
+      controller.abort();
+      window.removeEventListener('prospectorai:logout', caducar);
+    };
+  }, []);
+  useEffect(() => {
+    if (comprobando) return;
+    const ruta = usuario ? '/' : '/login';
+    if (window.location.pathname !== ruta) {
+      window.history.replaceState(null, '', ruta);
+    }
+  }, [comprobando, usuario]);
+  async function salir() {
+    try {
+      await logout();
+      setUsuario(null);
+      setVista('bienvenida');
+      setBusqueda(null);
+      setJobId(null);
+      sessionStorage.removeItem('prospectorai.job');
+    } catch {
+      setErrorSesion('No se pudo cerrar la sesión. Vuelve a intentarlo.');
+    }
+  }
   const [jobId, setJobId] = useState(leerJob);
   const [vista, setVista] = useState(() =>
     leerJob() ? 'progreso' : 'bienvenida',
@@ -42,6 +85,21 @@ export default function App() {
       /* No impide consultar resultados. */
     }
   }
+  if (comprobando)
+    return (
+      <main className="access-shell" role="status">
+        Comprobando sesión…
+      </main>
+    );
+  if (!usuario)
+    return (
+      <Access
+        onLogin={(user) => {
+          setUsuario(user);
+          setVista('bienvenida');
+        }}
+      />
+    );
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -91,8 +149,32 @@ export default function App() {
               <span className="nav-dot" />
             </button>
           )}
+          {usuario.rol === 'admin' && (
+            <button
+              className={vista === 'usuarios' ? 'active' : ''}
+              onClick={() => setVista('usuarios')}
+            >
+              Gestión de usuarios
+            </button>
+          )}
         </nav>
         <div className="sidebar-bottom">
+          <div className="session-box">
+            <p>
+              Sesión: <strong>{usuario.usuario}</strong>
+            </p>
+            <button
+              className="button secondary small-button full"
+              onClick={salir}
+            >
+              Cerrar sesión
+            </button>
+            {errorSesion && (
+              <p role="alert" className="small error">
+                {errorSesion}
+              </p>
+            )}
+          </div>
           <div className="school-note">
             <span className="icon-box">
               <Icon name="building" />
@@ -135,6 +217,7 @@ export default function App() {
           </span>
         </header>
         <main id="contenido">
+          {vista === 'usuarios' && usuario.rol === 'admin' && <Users />}
           {vista === 'bienvenida' && (
             <Welcome
               onStart={() => setVista('formulario')}

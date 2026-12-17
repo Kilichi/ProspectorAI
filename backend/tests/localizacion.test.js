@@ -7,6 +7,7 @@ import {
 } from '../src/services/overpassService.js';
 import { crearGeocodificador } from '../src/services/geocodingService.js';
 import { daw } from '../src/profiles/daw.js';
+import { informatica } from '../src/profiles/informatica.js';
 import { AppError } from '../src/utils/AppError.js';
 
 const centro = { lat: 38.635, lon: -0.866 };
@@ -92,18 +93,19 @@ describe('Overpass sin red real', () => {
     expect(consulta).toContain('[out:json][timeout:60]');
     expect(consulta).toContain('node(around:30000,38.635,-0.866)["name"]');
     expect(consulta).toContain('way(around:30000,38.635,-0.866)["name"]');
-    expect(consulta).toContain('["office"~"^(it)$"]');
     expect(consulta).toContain(
-      '["company"~"^(software|software_development)$"]',
+      '["office"~"^(it|software|web_design|web_development)$"]',
     );
-    expect(consulta).toContain('["consulting"~"^(software)$"]');
+    expect(consulta).toContain(
+      '["company"~"^(software|software_development|it|web_design)$"]',
+    );
+    expect(consulta).toContain('["consulting"~"^(software|it)$"]');
     expect(consulta).toContain('out center tags;');
   });
-  it('no amplía la búsqueda a comercios, industrias o empresas genéricas', () => {
+  it('el perfil DAW no amplía la búsqueda a comercios o empresas genéricas', () => {
     const consulta = construirConsulta({ ...centro, radioKm: 30 }, daw);
     for (const termino of [
-      'craft',
-      'industrial',
+      'electronics_repair',
       'shop',
       'estate_agent',
       'advertising_agency',
@@ -113,6 +115,14 @@ describe('Overpass sin red real', () => {
     ]) {
       expect(consulta).not.toContain(termino);
     }
+  });
+  it('el perfil informática añade servicios SMR sin perder los de DAW', () => {
+    const consulta = construirConsulta({ ...centro, radioKm: 30 }, informatica);
+    expect(consulta).toContain('["shop"~"^(computer)$"]');
+    expect(consulta).toContain('telecommunication');
+    expect(consulta).toContain('electronics_repair');
+    expect(consulta).toContain('software_development');
+    expect(consulta).not.toContain('mobile_phone');
   });
   it('hace una petición POST para una búsqueda satisfactoria', async () => {
     const pedir = vi.fn().mockResolvedValue({ elements: [nodo] });
@@ -142,6 +152,37 @@ describe('Overpass sin red real', () => {
       buscarOsm({ ...centro, radioKm: 30 }, daw, { pedir, pausa }),
     ).rejects.toBe(error);
     expect(pedir).toHaveBeenCalledTimes(3);
+  });
+  it('ante un servidor saturado (502) prueba el siguiente de la lista', async () => {
+    const saturado = Object.assign(
+      new AppError(502, 'OSM_UNAVAILABLE', 'Error'),
+      { externalStatus: 502 },
+    );
+    const pedir = vi
+      .fn()
+      .mockRejectedValueOnce(saturado)
+      .mockResolvedValue({ elements: [nodo] });
+    const pausa = vi.fn().mockResolvedValue();
+    const servidores = ['https://a.example/api', 'https://b.example/api'];
+    expect(
+      await buscarOsm({ ...centro, radioKm: 5 }, daw, {
+        pedir,
+        pausa,
+        servidores,
+      }),
+    ).toEqual([nodo]);
+    expect(pedir.mock.calls.map((llamada) => llamada[0])).toEqual(servidores);
+    expect(pausa).toHaveBeenCalledTimes(1);
+  });
+  it('no reintenta errores HTTP no recuperables', async () => {
+    const error = Object.assign(new AppError(502, 'OSM_UNAVAILABLE', 'Error'), {
+      externalStatus: 400,
+    });
+    const pedir = vi.fn().mockRejectedValue(error);
+    await expect(
+      buscarOsm({ ...centro, radioKm: 5 }, daw, { pedir }),
+    ).rejects.toBe(error);
+    expect(pedir).toHaveBeenCalledTimes(1);
   });
   it('rechaza resultados parciales y no reintenta errores distintos de 429/504', async () => {
     const pedir = vi

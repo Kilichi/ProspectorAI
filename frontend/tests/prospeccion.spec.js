@@ -16,10 +16,17 @@ const empresa = {
   edicionesManuales: {},
 };
 test.beforeEach(async ({ page }) => {
-  await page.route('http://localhost:5173/api/**', (route) =>
+  await page.route('http://localhost:5174/api/**', (route) =>
     route.fulfill({
       status: 404,
       json: { error: { message: 'Ruta no simulada en esta prueba.' } },
+    }),
+  );
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill({
+      json: {
+        user: { id, usuario: 'docente', rol: 'usuario', estado: 'aprobado' },
+      },
     }),
   );
   await page.route('**/api/stats?*', (route) =>

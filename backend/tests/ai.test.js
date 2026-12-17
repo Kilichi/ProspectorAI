@@ -62,6 +62,18 @@ describe('Validación y corrección IA', () => {
       'NO COMPARTIR',
     );
   });
+  it('adapta el prompt al perfil de la empresa', async () => {
+    const proveedor = {
+      generateJSON: vi.fn().mockResolvedValue(JSON.stringify(analisis)),
+    };
+    await generarAnalisis({ ...empresa, perfil: 'informatica' }, '', proveedor);
+    const [sistema, usuario] = proveedor.generateJSON.mock.calls[0];
+    expect(sistema).toContain('SMR');
+    expect(usuario).toContain('DAW o SMR');
+    proveedor.generateJSON.mockClear();
+    await generarAnalisis(empresa, '', proveedor);
+    expect(proveedor.generateJSON.mock.calls[0][0]).not.toContain('SMR');
+  });
   it('falla tras la segunda respuesta inválida, sin bucle', async () => {
     const proveedor = { generateJSON: vi.fn().mockResolvedValue('{}') };
     await expect(generarAnalisis(empresa, '', proveedor)).rejects.toMatchObject(
