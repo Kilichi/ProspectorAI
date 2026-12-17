@@ -6,7 +6,7 @@ Proyecto docente de DWES para encontrar empresas candidatas a Formación en Empr
 
 **Fases 0–7 implementadas.** Docker con los cuatro servicios, n8n publicado y búsquedas reales comprobadas en macOS. Acceso con usuarios y usuario de demostración opcional.
 
-**Probar rápido:** `bash startall.sh` y entra en <http://localhost:5173> con `demo` / `ProspectorAI-demo` (ver [Usuario de demostración](#usuario-de-demostración)).
+**Probar rápido:** `bash startall.sh` y entra en <http://localhost:5173> con `demo` / `ProspectorAI-demo` (ver [Usuario de demostración](#usuario-de-demostración)). n8n: <http://localhost:5678> con `demo@prospectorai.test` / `ProspectorAI-demo1`.
 
 La aplicación nunca envía correos. OSM ofrece candidatas, no un censo completo. La IA recibe datos OSM y texto de la página principal; no investiga por su cuenta en Internet ni confirma disponibilidad de prácticas.
 
@@ -368,6 +368,12 @@ contraseña `ProspectorAI-demo` si `DEMO_ADMIN=true` en `backend/.env`.
 `DEMO_ADMIN_USER` y `DEMO_ADMIN_PASSWORD`. **La contraseña es pública:** antes de
 compartir la aplicación pon `DEMO_ADMIN=false`, crea tu administrador y suspende o
 elimina `demo`. Nunca se sobrescribe un usuario existente y la contraseña no se registra en logs.
+
+Con `DEMO_ADMIN=true`, `startall.sh` y `npm run docker:up` crean también la cuenta
+propietaria de **n8n** (<http://localhost:5678>) si aún no existe:
+`demo@prospectorai.test` / `ProspectorAI-demo1`. Si n8n ya tenía propietario se
+conserva. Para sustituirlo manteniendo workflows y credenciales, ejecuta
+`docker compose exec n8n n8n user-management:reset` y vuelve a arrancar.
 
 #### Administradores propios
 

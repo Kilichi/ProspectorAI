@@ -40,6 +40,7 @@
       </a>
       <nav class="topnav" aria-label="Secciones">
         <a href="#arranque">Arrancar</a>
+        <a href="#n8n">n8n</a>
         <a href="#uso">Guía</a>
         <a href="#arquitectura">Arquitectura</a>
         <a href="#api">API</a>
@@ -265,8 +266,54 @@ npm run docker:up</code></pre>
         </figure>
       </section>
 
-      <section class="block" id="ia">
+      <section class="block" id="n8n">
         <p class="eyebrow">Paso 3 · opcional</p>
+        <h2>Mira la automatización en n8n</h2>
+        <p>
+          n8n muestra de forma visual el bucle que analiza las empresas una a
+          una. Abre <a href="http://localhost:5678">localhost:5678</a> y entra
+          con la cuenta de demostración, que el arranque crea si n8n aún no
+          tiene propietario:
+        </p>
+        <dl class="cred">
+          <div>
+            <dt>Email</dt>
+            <dd><code>demo@prospectorai.test</code></dd>
+          </div>
+          <div>
+            <dt>Contraseña</dt>
+            <dd><code>ProspectorAI-demo1</code></dd>
+          </div>
+        </dl>
+        <ol class="facts">
+          <li>
+            Publica el workflow y activa el modo n8n (una vez, con Docker
+            abierto y Node.js instalado):
+            <pre><code>npm run n8n:repair</code></pre>
+          </li>
+          <li>
+            En n8n abre
+            <strong>«ProspectorAI — Buscar empresas una a una»</strong>: webhook
+            autenticado → preparar candidatas → bucle de análisis con espera
+            entre empresas.
+          </li>
+          <li>
+            Lanza una búsqueda desde la aplicación y abre la pestaña
+            <strong>Executions</strong> para ver cada paso en directo.
+          </li>
+        </ol>
+        <div class="callout warn">
+          <strong>Contraseña pública.</strong> n8n solo escucha en
+          <code>127.0.0.1</code>. Si tu n8n ya tenía una cuenta propia, se
+          conserva y no se crea la de demostración. Para sustituirla (mantiene
+          workflows y credenciales):
+          <code>docker compose exec n8n n8n user-management:reset</code> y
+          vuelve a ejecutar el arranque.
+        </div>
+      </section>
+
+      <section class="block" id="ia">
+        <p class="eyebrow">Paso 4 · opcional</p>
         <h2>Activa el análisis con IA</h2>
         <p>
           Sin clave puedes buscar candidatas desmarcando «Analizar con IA». Para

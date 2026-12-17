@@ -57,16 +57,55 @@ if [ -z "$token" ] || [ "$token" = '""' ] || [ "$token" = "''" ]; then
   mv -- "$temporal" backend/.env
   temporal=''
 fi
+# Instalación local: activar los usuarios de demostración salvo decisión previa.
+if ! grep -q '^DEMO_ADMIN=' backend/.env; then
+  printf '# Usuario de demostración (demo / ProspectorAI-demo). Pon false para desactivarlo.\nDEMO_ADMIN=true\n' >> backend/.env
+fi
 chmod 600 backend/.env
 unset token
 docker compose config --quiet
 echo 'Construyendo y arrancando MongoDB, backend, frontend y n8n…'
 docker compose up -d --build --wait --wait-timeout 180
 docker compose ps
+
+# Cuenta de demostración de n8n: solo con DEMO_ADMIN=true y si n8n aún no tiene propietario.
+demo_activo=false
+if grep -q '^DEMO_ADMIN=true[[:space:]]*$' backend/.env; then
+  demo_activo=true
+fi
+if [ "$demo_activo" = true ] && command -v curl >/dev/null 2>&1; then
+  intentos=0
+  ajustes=''
+  # healthz responde antes de que n8n esté listo: esperar a sus ajustes JSON.
+  while [ "$intentos" -lt 60 ]; do
+    ajustes=$(curl -sf http://127.0.0.1:5678/rest/settings || true)
+    case "$ajustes" in
+      *showSetupOnFirstLoad*) break ;;
+    esac
+    intentos=$((intentos + 1))
+    sleep 3
+  done
+  case "$ajustes" in
+    *'"showSetupOnFirstLoad":true'*)
+      if curl -sf -o /dev/null -H 'Content-Type: application/json' \
+        -d '{"email":"demo@prospectorai.test","firstName":"Demo","lastName":"ProspectorAI","password":"ProspectorAI-demo1"}' \
+        http://127.0.0.1:5678/rest/owner/setup; then
+        echo 'n8n: cuenta de demostración creada (demo@prospectorai.test).'
+      else
+        echo 'n8n: no se pudo crear la cuenta de demostración; créala en http://localhost:5678.'
+      fi
+      ;;
+  esac
+fi
 echo ''
 echo 'ProspectorAI: http://localhost:5173'
 echo 'n8n:         http://localhost:5678'
 echo 'Parar conservando los datos: bash stopall.sh'
+if [ "$demo_activo" = true ]; then
+  echo 'Acceso de demostración (contraseñas públicas, solo uso local):'
+  echo '  App: demo / ProspectorAI-demo'
+  echo '  n8n: demo@prospectorai.test / ProspectorAI-demo1'
+fi
 echo 'Primera vez: configura las claves en backend/.env y sigue el apartado n8n del README.'
 if [ "$(uname -s)" = Darwin ]; then
   open http://localhost:5173

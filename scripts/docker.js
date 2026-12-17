@@ -53,4 +53,44 @@ if (accion !== 'prepare') {
       'No se puede ejecutar Docker. Comprueba Docker Desktop y los permisos de tu terminal.',
     );
   process.exitCode = resultado.status ?? 1;
+  if (accion === 'up' && resultado.status === 0)
+    await crearPropietarioN8nDemo();
+}
+
+// Cuenta de demostración de n8n (solo con DEMO_ADMIN=true y sin propietario).
+async function crearPropietarioN8nDemo() {
+  const entorno = await readFile(archivo, 'utf8');
+  if (!/^DEMO_ADMIN=true\s*$/m.test(entorno)) return;
+  const base = 'http://127.0.0.1:5678';
+  const limite = Date.now() + 180000;
+  let ajustes;
+  while (Date.now() < limite) {
+    try {
+      const respuesta = await fetch(`${base}/rest/settings`, {
+        signal: AbortSignal.timeout(3000),
+      });
+      // healthz responde antes de que n8n esté listo: esperar a sus ajustes JSON.
+      ajustes = (await respuesta.json()).data;
+      if (ajustes?.userManagement) break;
+    } catch {
+      /* n8n sigue arrancando. */
+    }
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+  }
+  if (!ajustes?.userManagement?.showSetupOnFirstLoad) return;
+  const respuesta = await fetch(`${base}/rest/owner/setup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: 'demo@prospectorai.test',
+      firstName: 'Demo',
+      lastName: 'ProspectorAI',
+      password: 'ProspectorAI-demo1',
+    }),
+  });
+  console.log(
+    respuesta.ok
+      ? 'n8n: cuenta de demostración creada (demo@prospectorai.test).'
+      : 'n8n: no se pudo crear la cuenta de demostración; créala en http://localhost:5678.',
+  );
 }
