@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ProspectorAI · Documentación</title>
+    <meta
+      name="description"
+      content="Documentación de ProspectorAI: aplicación docente para encontrar empresas candidatas a Formación en Empresa FCT/Dual de DAW y SMR."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="estilos.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#inicio">
+        <span class="brand-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"
+            />
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+          </svg>
+        </span>
+        <span>Prospector<span class="ai">AI</span></span>
+      </a>
+      <nav class="topnav" aria-label="Secciones">
+        <a href="#arranque">Arrancar</a>
+        <a href="#uso">Guía</a>
+        <a href="#arquitectura">Arquitectura</a>
+        <a href="#api">API</a>
+        <a class="gh" href="https://github.com/Kilichi/ProspectorAI">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="inicio">
+        <div class="hero-text">
+          <p class="eyebrow">
+            <span class="dot"></span>Formación Profesional · DWES
+          </p>
+          <h1>
+            Encuentra empresas para las prácticas de tu alumnado<span
+              class="accent"
+              >.</span
+            >
+          </h1>
+          <p class="lead">
+            ProspectorAI localiza empresas informáticas cercanas con datos
+            abiertos de OpenStreetMap, las valora con IA a partir de su web y
+            ayuda al profesorado a gestionar el contacto para la Formación en
+            Empresa FCT/Dual de
+            <strong>DAW</strong> y <strong>SMR</strong>.
+          </p>
+          <div class="actions">
+            <a class="button" href="#arranque">Arrancar en 2 minutos</a>
+            <a
+              class="button secondary"
+              href="https://github.com/Kilichi/ProspectorAI"
+              >Ver el código</a
+            >
+          </div>
+          <p class="note">
+            Datos abiertos · Revisión docente · Nunca envía correos
+            automáticamente
+          </p>
+        </div>
+        <figure class="hero-shot">
+          <img
+            src="img/inicio.png"
+            alt="Pantalla de inicio de ProspectorAI"
+            width="1440"
+            height="900"
+          />
+        </figure>
+      </section>
+
+      <section class="features">
+        <article>
+          <span class="num">01</span>
+          <h3>Busca con contexto</h3>
+          <p>
+            Localidad o coordenadas, radio de 1 a 100 km y perfil del ciclo: DAW
+            o Informática general (DAW + SMR).
+          </p>
+        </article>
+        <article>
+          <span class="num">02</span>
+          <h3>Decide con evidencia</h3>
+          <p>
+            La IA lee solo los datos OSM y la página principal de la empresa.
+            Indica actividad, tecnologías, puntuación y confianza, sin inventar.
+          </p>
+        </article>
+        <article>
+          <span class="num">03</span>
+          <h3>Mantén el criterio docente</h3>
+          <p>
+            Filtra, edita y marca tus valoraciones. Genera borradores de correo
+            revisables y lleva el historial de contacto.
+          </p>
+        </article>
+      </section>
+
+      <section class="block" id="arranque">
+        <p class="eyebrow">Paso 1</p>
+        <h2>Arrancar el proyecto</h2>
+        <p>
+          GitHub Pages solo muestra esta documentación: la aplicación necesita
+          backend, MongoDB y n8n, así que se ejecuta en tu ordenador con
+          <a href="https://www.docker.com/products/docker-desktop/"
+            >Docker Desktop</a
+          >. No hace falta instalar Node.js para arrancarla.
+        </p>
+
+        <div class="tabs" role="tablist" aria-label="Sistema operativo">
+          <button
+            role="tab"
+            aria-selected="true"
+            aria-controls="tab-mac"
+            id="t-mac"
+          >
+            macOS / Linux
+          </button>
+          <button
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-win"
+            id="t-win"
+            tabindex="-1"
+          >
+            Windows
+          </button>
+        </div>
+        <div
+          class="tabpanel"
+          id="tab-mac"
+          role="tabpanel"
+          aria-labelledby="t-mac"
+        >
+          <pre><code>git clone https://github.com/Kilichi/ProspectorAI.git
+cd ProspectorAI
+bash startall.sh</code></pre>
+          <p>
+            En macOS también puedes abrir <code>startall.command</code> con
+            doble clic. Para parar conservando los datos:
+            <code>bash stopall.sh</code>.
+          </p>
+        </div>
+        <div
+          class="tabpanel"
+          id="tab-win"
+          role="tabpanel"
+          aria-labelledby="t-win"
+          hidden
+        >
+          <pre><code>git clone https://github.com/Kilichi/ProspectorAI.git
+cd ProspectorAI
+npm run docker:up</code></pre>
+          <p>
+            Requiere Docker Desktop con contenedores Linux y Node.js 24 para los
+            scripts de ayuda. Para parar: <code>npm run docker:down</code>.
+          </p>
+        </div>
+
+        <p>
+          El script prepara <code>backend/.env</code>, genera el token interno,
+          construye y arranca los cuatro servicios:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Servicio</th>
+                <th>Dirección</th>
+                <th>Función</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Aplicación</td>
+                <td><a href="http://localhost:5173">localhost:5173</a></td>
+                <td>React servido por Nginx</td>
+              </tr>
+              <tr>
+                <td>API</td>
+                <td>
+                  <a href="http://localhost:3001/api/health">localhost:3001</a>
+                </td>
+                <td>Express + Zod</td>
+              </tr>
+              <tr>
+                <td>n8n</td>
+                <td><a href="http://localhost:5678">localhost:5678</a></td>
+                <td>Orquestación visual (opcional)</td>
+              </tr>
+              <tr>
+                <td>MongoDB</td>
+                <td><code>127.0.0.1:27017</code></td>
+                <td>Base <code>prospectorai</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small">
+          Todos los puertos se publican solo en <code>127.0.0.1</code>: la
+          aplicación no queda expuesta a la red.
+        </p>
+      </section>
+
+      <section class="block demo" id="demo">
+        <div>
+          <p class="eyebrow">Paso 2</p>
+          <h2>Entra con el usuario de demostración</h2>
+          <p>
+            Al arrancar en local se crea automáticamente un administrador para
+            probar la aplicación:
+          </p>
+          <dl class="cred">
+            <div>
+              <dt>Usuario</dt>
+              <dd><code>demo</code></dd>
+            </div>
+            <div>
+              <dt>Contraseña</dt>
+              <dd><code>ProspectorAI-demo</code></dd>
+            </div>
+          </dl>
+          <div class="callout warn">
+            <strong>Contraseña pública.</strong> Úsala solo en tu ordenador.
+            Antes de compartir la aplicación pon
+            <code>DEMO_ADMIN=false</code> en <code>backend/.env</code>, crea tu
+            propio administrador y suspende la cuenta <code>demo</code> desde
+            «Gestión de usuarios».
+          </div>
+          <pre><code>docker compose exec backend npm run admin:create -w backend</code></pre>
+          <p class="small">
+            Usuario y contraseña se pueden cambiar con
+            <code>DEMO_ADMIN_USER</code> y <code>DEMO_ADMIN_PASSWORD</code>.
+            Nunca se sobrescribe un usuario existente.
+          </p>
+        </div>
+        <figure>
+          <img
+            src="img/login.png"
+            alt="Pantalla de inicio de sesión"
+            loading="lazy"
+            width="1440"
+            height="900"
+          />
+        </figure>
+      </section>
+
+      <section class="block" id="ia">
+        <p class="eyebrow">Paso 3 · opcional</p>
+        <h2>Activa el análisis con IA</h2>
+        <p>
+          Sin clave puedes buscar candidatas desmarcando «Analizar con IA». Para
+          el análisis, edita <code>backend/.env</code> con una clave gratuita
+          (sin tarjeta) y vuelve a ejecutar el arranque:
+        </p>
+        <pre><code>AI_PROVIDER=groq
+AI_MODEL=openai/gpt-oss-20b
+GROQ_API_KEY=tu_clave
+HTTP_USER_AGENT=ProspectorAI/1.0 (proyecto educativo; contacto: tu_email)</code></pre>
+        <p>
+          Claves: <a href="https://console.groq.com/">Groq Console</a> o
+          <a href="https://aistudio.google.com/apikey">Google AI Studio</a>
+          (<code>AI_PROVIDER=gemini</code>). Las claves solo viven en
+          <code>backend/.env</code>, que nunca se sube a GitHub.
+        </p>
+      </section>
+
+      <section class="block" id="uso">
+        <p class="eyebrow">Guía de uso</p>
+        <h2>De la búsqueda al primer contacto</h2>
+        <ol class="steps">
+          <li>
+            <div>
+              <h3>Nueva prospección</h3>
+              <p>
+                Escribe <em>Villena, Alicante</em> (o coordenadas), elige el
+                radio y el perfil.
+                <strong>Informática general (DAW + SMR)</strong> encuentra
+                muchas más empresas: en Villena a 30 km, 17 candidatas frente a
+                2 del perfil DAW.
+              </p>
+            </div>
+            <img
+              src="img/busqueda.png"
+              alt="Formulario de nueva prospección"
+              loading="lazy"
+              width="1440"
+              height="900"
+            />
+          </li>
+          <li>
+            <div>
+              <h3>Sigue el progreso</h3>
+              <p>
+                La búsqueda es asíncrona: primero localiza en OpenStreetMap
+                (unos 40 s) y luego analiza las empresas una a una respetando
+                los límites gratuitos de la IA. Puedes cerrar la pantalla sin
+                cancelarla.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Revisa tu red de empresas</h3>
+              <p>
+                Estadísticas, filtros por interés, tecnología, puntuación,
+                teletrabajo y estado de contacto. Vista de tarjetas o mapa.
+              </p>
+            </div>
+            <img
+              src="img/empresas.png"
+              alt="Listado de empresas guardadas con estadísticas y filtros"
+              loading="lazy"
+              width="1440"
+              height="900"
+            />
+          </li>
+          <li>
+            <div>
+              <h3>Ubícalas en el mapa</h3>
+              <p>
+                Los marcadores verdes indican interés. Al pulsar uno se abre la
+                ficha con actividad, motivo, confianza y fuentes.
+              </p>
+            </div>
+            <img
+              src="img/mapa.png"
+              alt="Mapa con las empresas candidatas"
+              loading="lazy"
+              width="1440"
+              height="900"
+            />
+          </li>
+          <li>
+            <div>
+              <h3>Corrige y contacta</h3>
+              <p>
+                Edita tecnologías, nota, interés y puntuación: tus cambios
+                quedan marcados y se conservan. Genera un borrador de correo,
+                revísalo, envíalo tú desde tu cliente y marca la empresa como
+                <em>Contactada</em>.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="block" id="perfiles">
+        <p class="eyebrow">Perfiles de ciclo</p>
+        <h2>Qué empresas busca</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>DAW · Desarrollo de Aplicaciones Web</h3>
+            <p>
+              Empresas que programan: software, desarrollo y diseño web,
+              consultoría informática.
+            </p>
+            <p class="tags">
+              <code>office=it|software|web_design</code>
+              <code>company=software*</code> <code>consulting=software|it</code>
+              <code>craft=computer</code>
+            </p>
+          </article>
+          <article class="card">
+            <h3>Informática general · DAW + SMR</h3>
+            <p>
+              Todo lo anterior más servicios técnicos, redes,
+              telecomunicaciones, reparación y tiendas de informática. La IA
+              indica si encaja con DAW, SMR o ambos.
+            </p>
+            <p class="tags">
+              <code>office=telecommunication</code> <code>shop=computer</code>
+              <code>craft=computer_repair</code>
+              <code>craft=electronics_repair</code>
+            </p>
+          </article>
+        </div>
+        <p class="small">
+          Todas las etiquetas existen en OpenStreetMap (comprobadas en taginfo).
+          OSM ofrece candidatas, no un censo completo: muchas empresas no están
+          registradas.
+        </p>
+      </section>
+
+      <section class="block" id="arquitectura">
+        <p class="eyebrow">Arquitectura</p>
+        <h2>Cómo está construido</h2>
+        <div
+          class="arch"
+          role="img"
+          aria-label="Diagrama: React llama a Express; Express pasa por controladores, servicios y DAO hasta MongoDB; los servicios consultan Nominatim, Overpass, la web de la empresa y la IA; n8n puede orquestar el bucle de análisis."
+        >
+          <div class="layer">
+            <span>React + Vite</span
+            ><small>Interfaz · Leaflet · CSS propio</small>
+          </div>
+          <div class="arrow">↓ /api</div>
+          <div class="layer">
+            <span>Express</span
+            ><small>Rutas · Zod · Helmet · CORS · sesiones</small>
+          </div>
+          <div class="arrow">↓</div>
+          <div class="layer">
+            <span>Controladores → Servicios</span
+            ><small>Cola de jobs · cola IA compartida</small>
+          </div>
+          <div class="row">
+            <div class="ext">Nominatim<small>geocodificación</small></div>
+            <div class="ext">Overpass<small>candidatas OSM</small></div>
+            <div class="ext">
+              Web principal<small>Cheerio · anti-SSRF</small>
+            </div>
+            <div class="ext">Groq / Gemini<small>generateJSON</small></div>
+            <div class="ext n8n">n8n<small>bucle visible</small></div>
+          </div>
+          <div class="arrow">↓</div>
+          <div class="layer">
+            <span>DAO → Modelos Mongoose</span
+            ><small>MongoDB 7 · índice 2dsphere</small>
+          </div>
+        </div>
+        <ul class="facts">
+          <li>
+            <strong>Capas:</strong> rutas → controladores → servicios → DAO →
+            modelos. Ningún controlador ni servicio usa Mongoose directamente.
+          </li>
+          <li>
+            <strong>IA intercambiable:</strong> proveedor y modelo por entorno;
+            JSON validado con Zod y una única corrección.
+          </li>
+          <li>
+            <strong>n8n opcional:</strong> con <code>ORCHESTRATOR=n8n</code> el
+            bucle de análisis se ve en el editor; con
+            <code>backend</code> funciona sin él. Reparar/publicar:
+            <code>npm run n8n:repair</code>.
+          </li>
+          <li>
+            <strong>OSM responsable:</strong> Nominatim 1 petición/s con caché;
+            Overpass una consulta por búsqueda con reintentos y servidores de
+            reserva.
+          </li>
+        </ul>
+      </section>
+
+      <section class="block" id="api">
+        <p class="eyebrow">Referencia</p>
+        <h2>API REST</h2>
+        <p>
+          Todas las rutas salvo <code>/api/health</code> y
+          <code>/api/auth</code> exigen sesión. Errores uniformes:
+          <code>{ "error": { "code", "message" } }</code>.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Método y ruta</th>
+                <th>Operación</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>POST /api/auth/login</code></td>
+                <td>Iniciar sesión (cookie HttpOnly)</td>
+              </tr>
+              <tr>
+                <td><code>GET /api/health</code></td>
+                <td>Estado del servidor y MongoDB</td>
+              </tr>
+              <tr>
+                <td><code>POST /api/searches</code></td>
+                <td>Búsqueda asíncrona → 202 <code>{searchId}</code></td>
+              </tr>
+              <tr>
+                <td><code>GET /api/searches/:id</code></td>
+                <td>Estado y progreso</td>
+              </tr>
+              <tr>
+                <td><code>GET /api/companies</code></td>
+                <td>Filtros, orden y paginación</td>
+              </tr>
+              <tr>
+                <td><code>PATCH /api/companies/:id</code></td>
+                <td>Edición docente marcada</td>
+              </tr>
+              <tr>
+                <td><code>POST /api/companies/:id/reanalyze</code></td>
+                <td>Reanálisis explícito</td>
+              </tr>
+              <tr>
+                <td><code>POST /api/companies/:id/email-draft</code></td>
+                <td>Generar borrador de correo</td>
+              </tr>
+              <tr>
+                <td><code>PATCH /api/companies/:id/contact-status</code></td>
+                <td>Estado de contacto e historial</td>
+              </tr>
+              <tr>
+                <td><code>GET /api/stats</code></td>
+                <td>Totales y tecnologías</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <pre><code>{ "localidad": "Villena, Alicante", "radioKm": 30,
+  "perfil": "informatica", "analizar": true }</code></pre>
+      </section>
+
+      <section class="block" id="problemas">
+        <p class="eyebrow">Ayuda</p>
+        <h2>Problemas habituales</h2>
+        <dl class="faq">
+          <dt>«El servicio de OpenStreetMap no está disponible»</dt>
+          <dd>
+            Los servidores públicos de Overpass están saturados. La app ya
+            reintenta con otro servidor; espera un par de minutos y repite.
+          </dd>
+          <dt>Salen pocas empresas</dt>
+          <dd>
+            Usa el perfil Informática general y un radio de 30–50 km. En núcleos
+            pequeños casi no hay empresas etiquetadas en OSM.
+          </dd>
+          <dt>No puedo entrar</dt>
+          <dd>
+            Comprueba que <code>DEMO_ADMIN=true</code> está en
+            <code>backend/.env</code> y reinicia el backend, o crea un
+            administrador con <code>admin:create</code>.
+          </dd>
+          <dt>n8n devuelve 404</dt>
+          <dd>
+            El workflow no está publicado: ejecuta
+            <code>npm run n8n:repair</code> con Docker abierto.
+          </dd>
+          <dt>Error 429 de la IA</dt>
+          <dd>
+            Se agotó la cuota gratuita: espera, aumenta
+            <code>AI_DELAY_MS</code> o reduce
+            <code>MAX_COMPANIES_PER_RUN</code>.
+          </dd>
+        </dl>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        ProspectorAI · Proyecto educativo de DWES · Datos ©
+        <a href="https://www.openstreetmap.org/copyright"
+          >colaboradores de OpenStreetMap</a
+        >
+      </p>
+      <p>
+        <a href="https://github.com/Kilichi/ProspectorAI">Código en GitHub</a> ·
+        <a href="https://github.com/Kilichi/ProspectorAI#readme"
+          >README completo</a
+        >
+      </p>
+    </footer>
+
+    <script>
+      // Pestañas accesibles macOS / Windows.
+      const pestanas = document.querySelectorAll('[role="tab"]');
+      pestanas.forEach((tab) =>
+        tab.addEventListener('click', () => {
+          pestanas.forEach((otra) => {
+            const activa = otra === tab;
+            otra.setAttribute('aria-selected', String(activa));
+            otra.tabIndex = activa ? 0 : -1;
+            document.getElementById(otra.getAttribute('aria-controls')).hidden =
+              !activa;
+          });
+        }),
+      );
+    </script>
+  </body>
+</html>

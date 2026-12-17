@@ -27,6 +27,11 @@ if (accion === 'prepare' || accion === 'up') {
       : `${contenido.trimEnd()}\n${linea}\n`;
     await writeFile(archivo, contenido, { mode: 0o600 });
   }
+  // Instalación local: activar el usuario de demostración salvo decisión previa.
+  if (!/^DEMO_ADMIN=/m.test(contenido)) {
+    contenido = `${contenido.trimEnd()}\n# Usuario de demostración (demo / ProspectorAI-demo). Pon false para desactivarlo.\nDEMO_ADMIN=true\n`;
+    await writeFile(archivo, contenido, { mode: 0o600 });
+  }
   console.log(
     'Entorno preparado. Las API keys existentes se conservan. El token permanece en backend/.env.',
   );

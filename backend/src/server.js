@@ -3,11 +3,13 @@ import { env } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { logger } from './utils/logger.js';
 import { recuperarJobs, detenerJobs } from './services/jobService.js';
+import { crearAdminDemo } from './services/demoAdminService.js';
 
 // El servidor sigue disponible para diagnosticar MongoDB mediante /api/health.
 try {
   await connectDatabase();
   await recuperarJobs();
+  await crearAdminDemo();
 } catch {
   await disconnectDatabase();
   logger.warn(

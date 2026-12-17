@@ -2,13 +2,18 @@
 
 Proyecto docente de DWES para encontrar empresas candidatas a Formación en Empresa FCT/Dual de DAW en Villena. Incluye búsquedas OSM, análisis individual con IA, dashboard, mapa, edición docente, borradores de correo, seguimiento y n8n opcional.
 
-**Fases 0–5 implementadas. Fase 6 implementada, pendiente de comprobar con el motor Docker y publicar el workflow. Fase 7: documentación y scripts incluidos.** Esta sesión no tiene acceso al motor Docker de Windows: la validación de Compose y los tests con mocks no equivalen a un despliegue probado.
+📘 **Documentación web:** <https://kilichi.github.io/ProspectorAI/>
+
+**Fases 0–7 implementadas.** Docker con los cuatro servicios, n8n publicado y búsquedas reales comprobadas en macOS. Acceso con usuarios y usuario de demostración opcional.
+
+**Probar rápido:** `bash startall.sh` y entra en <http://localhost:5173> con `demo` / `ProspectorAI-demo` (ver [Usuario de demostración](#usuario-de-demostración)).
 
 La aplicación nunca envía correos. OSM ofrece candidatas, no un censo completo. La IA recibe datos OSM y texto de la página principal; no investiga por su cuenta en Internet ni confirma disponibilidad de prácticas.
 
-La selección se centra en informática y software. Consulta la
-[lista de etiquetas y criterios de desarrollo](ETIQUETAS_DESARROLLO.md): se han
-eliminado las categorías genéricas de industria, comercios e inmobiliarias.
+Hay dos perfiles de búsqueda: **DAW** (empresas de software y desarrollo web) e
+**Informática general (DAW + SMR)**, que añade servicios técnicos, redes,
+telecomunicaciones y tiendas de informática para obtener más candidatas. Consulta la
+[lista de etiquetas y criterios](ETIQUETAS_DESARROLLO.md).
 
 ## Publicar este proyecto en GitHub desde Windows
 
@@ -200,6 +205,9 @@ Todas figuran en `backend/.env.example`. Docker sobrescribe `HOST`, `PORT`, `NOD
 | `N8N_WEBHOOK_URL`                | Producción del workflow; Docker usa hostname `n8n`          |
 | `SCHOOL_NAME`, `TEACHER_NAME`    | Datos institucionales opcionales                            |
 | `SCHOOL_EMAIL`, `SCHOOL_PHONE`   | Contacto institucional opcional                             |
+| `OVERPASS_URLS`                  | Servidores Overpass HTTPS separados por comas (1–5)         |
+| `DEMO_ADMIN`                     | `true` crea el usuario de demostración al arrancar          |
+| `DEMO_ADMIN_USER`, `_PASSWORD`   | Credenciales del usuario demo; contraseña de 12+ caracteres |
 
 El formulario de correo prevalece sobre el entorno. Datos ausentes quedan como `[NOMBRE DEL CENTRO]`, `[NOMBRE DEL PROFESOR]`, `[EMAIL DEL CENTRO]` y `[TELÉFONO DEL CENTRO]`; complétalos antes del envío manual.
 
@@ -249,12 +257,13 @@ ProyectoClase/
 │       ├── services/        # OSM, webs, análisis, jobs, correo y n8n
 │       ├── ai/              # Proveedores generateJSON y prompts
 │       ├── dao/, models/    # Persistencia encapsulada
-│       ├── profiles/       # Etiquetas OSM para DAW
+│       ├── profiles/        # Perfiles DAW e Informática (DAW + SMR)
 │       └── utils/
 ├── frontend/
 │   ├── Dockerfile, nginx.conf, vite.config.js
 │   ├── tests/               # Playwright
 │   └── src/                 # api/, components/, pages/, hooks/, utils/
+├── docs/                    # Documentación web (GitHub Pages)
 └── n8n/workflows/           # JSON importable sin secretos
 ```
 
@@ -280,9 +289,9 @@ Se elige **CSS propio** para evitar otra dependencia y facilitar la defensa de e
 | `POST /api/orchestration/prepare`                                         | Preparar job n8n o parámetros directos     |
 | `POST /api/orchestration/searches/:searchId/companies/:empresaId/analyze` | Analizar una empresa del lote n8n          |
 
-Las rutas internas exigen `X-Orchestrator-Token` y rate limit; el frontend no las utiliza. La aplicación docente local no incluye autenticación multiusuario: no publiques sus puertos en Internet.
+Las rutas internas exigen `X-Orchestrator-Token` y rate limit; el frontend no las utiliza. Las rutas `/api/searches`, `/api/companies` y `/api/stats` exigen sesión (`POST /api/auth/login`). Aplicación docente local: no publiques sus puertos en Internet.
 
-Búsqueda: `{localidad?, lat?, lon?, radioKm:30, perfil:"daw", analizar:true}`. Localidad o ambas coordenadas, sin mezclarlas. Radio 1–100 km; coordenadas válidas.
+Búsqueda: `{localidad?, lat?, lon?, radioKm:30, perfil:"daw"|"informatica", analizar:true}`. Localidad o ambas coordenadas, sin mezclarlas. Radio 1–100 km; coordenadas válidas.
 
 Filtros: `interesDAW=true|false|desconocido`, `tecnologia`, `estadoContacto`, `minPuntuacion`, `teletrabajo=true|false|desconocido`, `texto`, `analisisEstado`, `searchId`, `pagina`, `limite`, `orden=nombre|puntuacion|distancia`, `direccion=asc|desc`. Distancia requiere búsqueda con centro. Se escapan las expresiones regulares del texto.
 
@@ -297,7 +306,7 @@ Invoke-RestMethod "http://localhost:3001/api/searches/$($job.searchId)"
 ## Límites y seguridad
 
 - Nominatim: máximo una petición/segundo, `User-Agent` identificativo y caché en memoria; se vacía al reiniciar. [Política oficial](https://operations.osmfoundation.org/policies/nominatim/).
-- Overpass: una consulta agrupada por búsqueda, nodos/ways con `name`, `around`, `[timeout:60]`, `out center tags`; reintentos limitados 429/504 con backoff. Etiquetas del perfil DAW, normalización de contactos/dirección y distancia Haversine. OSM puede omitir empresas o clasificarlas mal.
+- Overpass: una consulta agrupada por búsqueda, nodos/ways con `name`, `around`, `[timeout:60]`, `out center tags`; hasta 3 intentos con backoff ante 429/502/503/504 o fallo de red, rotando entre los servidores de `OVERPASS_URLS` (por defecto overpass-api.de y el mirror de VK). Etiquetas del perfil elegido, normalización de contactos/dirección y distancia Haversine. OSM puede omitir empresas o clasificarlas mal.
 - IA: cola secuencial compartida, pausa y reintentos 429. JSON validado con Zod, una corrección si falla; después estado error. Las cuotas gratuitas pueden agotarse aunque se respete la pausa: espera, aumenta pausa o reduce lote. No se amplían de pago automáticamente.
 - Web: solo página principal, 8 segundos, 512 KiB y 4000 caracteres visibles; HTTP/HTTPS, DNS/IP validados, bloqueo de redes internas, conexión a la IP validada y redirecciones seguras. Si falla o depende de JavaScript se continúa sin texto y se registra motivo.
 - Resultado: actividad, interés, puntuación 0–100, tecnologías con evidencia, teletrabajo, confianza, motivo y fuentes. `null` representa desconocimiento. El prompt reduce invenciones pero requiere revisión docente; no existe verificación automática completa de cada afirmación.
@@ -344,11 +353,24 @@ La limpieza verifica todos los destinos y elimina únicamente `node_modules` de 
 - **n8n 404:** publica el workflow y usa URL de producción. Los nodos utilizan hostname `backend` dentro de Compose.
 - **Borrador en conflicto:** conserva tu texto aparte y vuelve a abrir la ficha antes de guardar.
 
-No hay seeds ni datos ficticios en producción; las candidatas proceden de OSM.
+No hay empresas ficticias: las candidatas proceden de OSM. El único seed es el usuario de demostración, separado y desactivable.
 
 ### Acceso y administración de usuarios
 
-La aplicación requiere iniciar sesión. No se incluye una cuenta ni contraseña predeterminada.
+La aplicación requiere iniciar sesión.
+
+#### Usuario de demostración
+
+Para probar en local, el backend crea al arrancar un administrador `demo` con
+contraseña `ProspectorAI-demo` si `DEMO_ADMIN=true` en `backend/.env`.
+`startall.sh` y `npm run docker:prepare` lo activan en instalaciones nuevas
+(si la línea ya existe, respetan su valor). Puedes cambiar usuario y contraseña con
+`DEMO_ADMIN_USER` y `DEMO_ADMIN_PASSWORD`. **La contraseña es pública:** antes de
+compartir la aplicación pon `DEMO_ADMIN=false`, crea tu administrador y suspende o
+elimina `demo`. Nunca se sobrescribe un usuario existente y la contraseña no se registra en logs.
+
+#### Administradores propios
+
 Con MongoDB y las dependencias disponibles, crea el administrador desde la raíz:
 
 ```sh

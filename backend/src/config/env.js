@@ -53,6 +53,16 @@ const schema = z.object({
   TEACHER_NAME: z.string().trim().max(200).default(''),
   SCHOOL_EMAIL: z.union([z.email(), z.literal('')]).default(''),
   SCHOOL_PHONE: z.string().trim().max(50).default(''),
+  // Seed de demostración: crea un administrador con contraseña conocida.
+  DEMO_ADMIN: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+  DEMO_ADMIN_USER: z
+    .string()
+    .regex(/^[a-zA-Z0-9._-]{3,50}$/)
+    .default('demo'),
+  DEMO_ADMIN_PASSWORD: z.string().min(12).max(128).default('ProspectorAI-demo'),
   // Servidores Overpass separados por comas; se prueba el siguiente si uno está saturado.
   OVERPASS_URLS: z
     .string()
